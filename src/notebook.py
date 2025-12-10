@@ -1,5 +1,5 @@
 # %% metadata for Pretty Jupyter [raw]
-# title: MICCAI 2024 Paper Analysis
+# title: MICCAI 2025 Paper Analysis
 
 #%%
 import pandas as pd
@@ -18,8 +18,8 @@ display(HTML("<style>.main-container { max-width:1600px !important; }</style>"))
 
 sns.set_theme(context='notebook', style='whitegrid', font='serif', rc={'figure.figsize':(8, 6), 'figure.dpi': 100})
 
-html = '''<p>Analysis based on data collected from MICCAI 2024 <a href="https://papers.miccai.org/miccai-2024/">open access web site</a>.</p>
-<p>source code: <a href="https://github.com/ykszk/miccai2024reviews">🐙🐈</a></p>
+html = '''<p>Analysis based on data collected from MICCAI 2025 <a href="https://papers.miccai.org/miccai-2025/">open access web site</a>.</p>
+<p>source code: <a href="https://github.com/ykszk/miccai2025reviews">🐙🐈</a></p>
 '''
 display(HTML(html))
 

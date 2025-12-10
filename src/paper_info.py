@@ -9,7 +9,7 @@ import re
 import sqlite3
 
 ROOT_URL = "https://papers.miccai.org"
-PAPER_LIST_URL = ROOT_URL + "/miccai-2024/"
+PAPER_LIST_URL = ROOT_URL + "/miccai-2025/"
 
 
 class ListedPaper(BaseModel):
@@ -22,7 +22,7 @@ class ListedPaper(BaseModel):
         url_root = "/".join(url.split("/")[:3])
         logger.info(f"Root URL: {url_root}")
         soup = BeautifulSoup(source, "lxml")
-        assert soup.title is not None and soup.title.text == "MICCAI 2024 - Open Access"
+        assert soup.title is not None and soup.title.text == "MICCAI 2025 - Open Access"
         container = soup.select_one("div.container-posts")
         assert container is not None
         listed_papers = []
@@ -85,7 +85,11 @@ class Review(RootModel):
         c = self.post_rebuttal_rate()
         if c == "N/A":
             return None
-        return self._extract_confidence_score(c)
+        if c == "Accept":
+            return 1
+        if c == "Reject":
+            return 0
+        raise ValueError(f"Unknown post-rebuttal rate: {c}")
 
 
 class MetaReview(RootModel):
@@ -107,7 +111,7 @@ class PaperInfo(BaseModel):
     topics: List[str]
 
     def early_accept(self) -> bool:
-        return len(self.meta_reviews) == 0
+        return len(self.meta_reviews) <= 1
 
     @classmethod
     def from_source(cls, source: str, url: str) -> "PaperInfo":
@@ -136,7 +140,7 @@ class PaperInfo(BaseModel):
                     ul = ns
                     assert isinstance(ul, Tag)
                     answers.extend([a.text.strip() for a in ul.select("li > blockquote")])
-            assert len(answers) == 12, (url, ul)
+            assert len(answers) == 11, (url, ul)
             reviews.append(Review(answers))
         assert len(reviews) > 0
         # meta reviews
@@ -149,7 +153,6 @@ class PaperInfo(BaseModel):
             assert isinstance(ul, Tag)
             answers = [a.text.strip() for a in ul.select("li > blockquote")]
             meta_reviews.append(MetaReview(answers))
-        # early accepted paper has no meta-review
         topics = [a.text.strip() for a in soup.select("div.post-categories > a")]
         paper_info = PaperInfo(
             url=url,
@@ -190,6 +193,7 @@ def default_db_path() -> str:
 def main():
     db_path = default_db_path()
     downloader = DBCachedDownload(db_path)
+
     content = downloader.download(PAPER_LIST_URL).decode("utf-8")
 
     listed_papers = ListedPaper.list_papers(content, PAPER_LIST_URL)
@@ -207,9 +211,10 @@ def main():
     PaperInfo.save_in_db(list_info, db_path)
 
     logger.info('Fetching category information')
-    category_url = 'https://papers.miccai.org/miccai-2024/categories/'
+    category_url = 'https://papers.miccai.org/miccai-2025/categories/'
     content = downloader.download(category_url).decode("utf-8")
     papers = CategorizedPaper.list_papers(content)
+    logger.info(f"{len(papers)} categorized papers found")
     CategorizedPaper.save_in_db(papers, default_db_path())
 
 class CategorizedPaper(BaseModel):
@@ -243,7 +248,7 @@ class CategorizedPaper(BaseModel):
         soup = BeautifulSoup(source, 'lxml')
         article = soup.select_one('article')
         assert article is not None
-        actual_article = article.select_one('class')
+        actual_article = soup.find(lambda t: t.name == 'class="categories-list"')
         papers = []
         for e in actual_article.find_all(recursive=False):
             if e.name == 'h3':

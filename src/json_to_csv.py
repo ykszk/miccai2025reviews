@@ -26,9 +26,6 @@ def main():
         for i, review in enumerate(info.reviews):
             row[f"review_score_{i}"] = review.rate_score()
             cs = review.post_rebuttal_rate_score()
-            # post rebuttal score is `N/A` if the score is the same as before rebuttal
-            if cs is None and not early_accept:
-                cs = review.confidence_score()
             row[f'post_rebuttal_score_{i}'] = cs
             row[f"confidence_score_{i}"] = review.confidence_score()
         rows.append(row)

@@ -27,7 +27,7 @@ data/papers.csv: data/data.sqlite src/json_to_csv.py
 	LOGURU_LEVEL=INFO python3 src/json_to_csv.py
 
 data/index.html: data/papers.csv src/notebook.py
-	jupytext --to ipynb --output - --update-metadata '{"title":"MICCAI 2024 Review Analysis"}' ./src/notebook.py | jupyter-nbconvert --stdin --to html --execute --no-input --template pj --output data/index.html
+	jupytext --to ipynb --output - --update-metadata '{"title":"MICCAI 2025 Review Analysis"}' ./src/notebook.py | jupyter-nbconvert --stdin --to html --execute --no-input --template pj --output data/index.html
 
 deploy/index.html: data/index.html
 	mkdir -p deploy && cp data/index.html deploy/index.html
